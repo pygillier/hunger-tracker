@@ -1,0 +1,87 @@
+version: "3"
+
+dotenv:
+  - .env 
+
+tasks:
+  # --- Docker (production) ---
+
+  up:
+    desc: Start all services with Docker Compose
+    cmd: docker compose up -d
+
+  down:
+    desc: Stop all services
+    cmd: docker compose down
+
+  build:
+    desc: Build all Docker images
+    cmd: docker compose build
+
+  logs:
+    desc: Follow logs for all services (or pass SERVICE=backend|frontend)
+    cmd: docker compose logs -f {{.SERVICE}}
+
+  restart:
+    desc: Restart all services
+    cmds:
+      - docker compose down
+      - docker compose up -d
+
+  # --- Backend (local dev) ---
+
+  backend:install:
+    desc: Install backend Python dependencies
+    dir: backend
+    cmd: uv sync
+
+  backend:dev:
+    desc: Run FastAPI dev server with auto-reload
+    dir: backend
+    cmd: uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+  backend:test:
+    desc: Run backend tests
+    dir: backend
+    cmd: uv run pytest
+
+  backend:lint:
+    desc: Lint backend Python code with ruff
+    dir: backend
+    cmd: uv run ruff check app/
+
+  # --- Frontend (local dev) ---
+
+  frontend:install:
+    desc: Install frontend Node dependencies
+    dir: frontend
+    cmd: npm ci
+
+  frontend:dev:
+    desc: Run Next.js dev server
+    dir: frontend
+    cmd: npm run dev
+
+  frontend:build:
+    desc: Build Next.js for production
+    dir: frontend
+    cmd: npm run build
+
+  frontend:lint:
+    desc: Lint frontend code
+    dir: frontend
+    cmd: npm run lint
+
+  # --- Convenience ---
+
+  install:
+    desc: Install all dependencies (backend + frontend)
+    cmds:
+      - task: backend:install
+      - task: frontend:install
+
+  dev:
+    desc: Start backend and frontend dev servers in parallel
+    deps:
+      - backend:dev
+      - frontend:dev

@@ -1,9 +1,8 @@
 "use client";
 
-import { FormEvent, useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import {
-  createHungerEvent,
   createMealEvent,
   fetchTimeline,
   TimelineItem,
@@ -34,12 +33,10 @@ export default function TrackerClient({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
 
-  const [hungerFeeling, setHungerFeeling] = useState("");
-  const [hungerNote, setHungerNote] = useState("");
-
   const [foodName, setFoodName] = useState("");
   const [quantityText, setQuantityText] = useState("");
   const [mealNote, setMealNote] = useState("");
+  const [mealFeeling, setMealFeeling] = useState("Hungry");
 
   const [saving, setSaving] = useState(false);
 
@@ -58,63 +55,21 @@ export default function TrackerClient({
     }
   }, []);
 
-  async function onQuickFeeling(feeling: string) {
-    setSaving(true);
-    setError(null);
-    try {
-      await createHungerEvent({ feeling });
-      setHungerFeeling("");
-      setHungerNote("");
-      await loadTimeline();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function onHungerSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onMealSubmit(event: { preventDefault(): void }) {
     event.preventDefault();
-    if (!hungerFeeling.trim()) {
-      setError("Please add a feeling before saving.");
-      return;
-    }
-
-    setSaving(true);
-    setError(null);
-    try {
-      await createHungerEvent({
-        feeling: hungerFeeling,
-        note: hungerNote || undefined,
-      });
-      setHungerFeeling("");
-      setHungerNote("");
-      await loadTimeline();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function onMealSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!foodName.trim() || !quantityText.trim()) {
-      setError("Add both food and quantity.");
-      return;
-    }
-
     setSaving(true);
     setError(null);
     try {
       await createMealEvent({
-        food_name: foodName,
-        quantity_text: quantityText,
+        feeling: mealFeeling,
+        food_name: foodName || undefined,
+        quantity_text: quantityText || undefined,
         note: mealNote || undefined,
       });
       setFoodName("");
       setQuantityText("");
       setMealNote("");
+      setMealFeeling("");
       await loadTimeline();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error");
@@ -133,58 +88,20 @@ export default function TrackerClient({
         </p>
       </section>
 
-      <section className="mt-4 animate-rise-delayed rounded-3xl border border-black/10 bg-white/85 p-4 backdrop-blur">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/70">
-          Quick hunger
-        </h2>
-        <div className="mt-3 grid grid-cols-1 gap-2">
-          {quickFeelings.map((feeling) => (
-            <button
-              key={feeling}
-              type="button"
-              onClick={() => void onQuickFeeling(feeling)}
-              disabled={saving}
-              className="rounded-2xl bg-black px-4 py-3 text-left text-sm font-medium text-white transition hover:bg-black/85 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {feeling}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-4 animate-rise-delayed-2 rounded-3xl border border-black/10 bg-white/85 p-4 backdrop-blur">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/70">
-          Custom hunger log
-        </h2>
-        <form className="mt-3 grid gap-2" onSubmit={onHungerSubmit}>
-          <input
-            value={hungerFeeling}
-            onChange={(event) => setHungerFeeling(event.target.value)}
-            placeholder="How do you feel?"
-            className="rounded-xl border border-black/15 bg-white px-3 py-2 text-sm outline-none ring-0 placeholder:text-black/40 focus:border-black/40"
-          />
-          <textarea
-            value={hungerNote}
-            onChange={(event) => setHungerNote(event.target.value)}
-            placeholder="Optional note"
-            rows={2}
-            className="rounded-xl border border-black/15 bg-white px-3 py-2 text-sm outline-none placeholder:text-black/40 focus:border-black/40"
-          />
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-xl bg-[#ef7d57] px-4 py-2 text-sm font-semibold text-black transition hover:bg-[#eb6b40] disabled:opacity-60"
-          >
-            Save hunger event
-          </button>
-        </form>
-      </section>
-
       <section className="mt-4 rounded-3xl border border-black/10 bg-white/90 p-4">
         <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/70">
           Meal log
         </h2>
         <form className="mt-3 grid gap-2" onSubmit={onMealSubmit}>
+          <select
+            value={mealFeeling}
+            onChange={(event) => setMealFeeling(event.target.value)}
+            className="rounded-xl border border-black/15 bg-white px-3 py-2 text-sm outline-none focus:border-black/40"
+          >
+            {quickFeelings.map((f) => (
+              <option key={f} value={f}>{f}</option>
+            ))}
+          </select>
           <input
             value={foodName}
             onChange={(event) => setFoodName(event.target.value)}
