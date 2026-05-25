@@ -6,68 +6,72 @@ Small mobile-first web app to track:
 - when each event happened
 
 Stack:
-- FastAPI
-- SQLite
+- FastAPI + SQLite
 - Next.js (App Router + Tailwind)
-- Docker Compose
+- Single Docker container (nginx + supervisord)
 
 ## Project structure
 
-- `backend/`: FastAPI API + SQLite models
-- `frontend/`: Next.js mobile-first UI
-- `docker-compose.yml`: local/self-hosted orchestration
+- `backend/` — FastAPI API and SQLite models
+- `frontend/` — Next.js mobile-first UI
+- `Dockerfile` — mono-container build (frontend + backend + nginx)
 
-## Features in this MVP
+## Features
 
-- Create-only hunger events
-- Create-only meal events
-- Timeline with mixed hunger + meal entries
-- Free-text hunger feeling
+- Log hunger events with a free-text feeling
+- Log meal events (food name, quantity, note)
+- Chronological timeline of all events
 
-## Run with Docker (recommended)
+## Deploy
 
-1. Create env file:
-
-```bash
-cp .env.example .env
-```
-
-2. Build and run:
+No configuration required. Mount a volume to persist data.
 
 ```bash
-docker compose up --build
+docker build -t hunger-tracker .
+docker run -d --name hunger-tracker \
+  -p 80:80 \
+  -v hunger_data:/app/data \
+  --restart unless-stopped \
+  hunger-tracker
 ```
 
-3. Open:
-- Frontend: http://localhost:3000
-- Backend docs: http://localhost:8000/docs
+Open: http://localhost
 
-SQLite file is persisted in the Docker volume `hunger_data`.
+### Optional env vars
 
-## Run locally without Docker
+| Variable | Default | Description |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:////app/data/hunger_tracker.db` | SQLite path inside container |
+| `FRONTEND_ORIGIN` | `*` | Restrict CORS to a specific origin, e.g. `https://tracker.example.com` |
+| `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, or `ERROR` |
 
-### Backend
+Pass with `docker run -e FRONTEND_ORIGIN=https://tracker.example.com ...`
+
+## Local development
+
+### Using Task
+
+```bash
+task install   # install all dependencies
+task dev       # start backend (port 8000) and frontend (port 3000) in parallel
+```
+
+### Manual
+
+**Backend**
 
 ```bash
 cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+uv sync
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### Frontend
+**Frontend**
 
 ```bash
 cd frontend
 npm install
 npm run dev
-```
-
-Set this env var in frontend shell if needed:
-
-```bash
-export NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 ```
 
 ## API endpoints

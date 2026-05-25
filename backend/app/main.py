@@ -49,10 +49,10 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Hunger Tracker API", version="0.1.0", lifespan=lifespan)
 
-frontend_origin = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")
+frontend_origin = os.getenv("FRONTEND_ORIGIN", "*")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[frontend_origin],
+    allow_origins=[frontend_origin] if frontend_origin != "*" else ["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

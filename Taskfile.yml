@@ -1,32 +1,37 @@
 version: "3"
 
 dotenv:
-  - .env 
+  - .env
+
+vars:
+  IMAGE: hunger-tracker
+  CONTAINER: hunger-tracker
+  PORT: '{{.PORT | default "80"}}'
 
 tasks:
-  # --- Docker (production) ---
-
-  up:
-    desc: Start all services with Docker Compose
-    cmd: docker compose up -d
-
-  down:
-    desc: Stop all services
-    cmd: docker compose down
+  # --- Docker (production mono-container) ---
 
   build:
-    desc: Build all Docker images
-    cmd: docker compose build
+    desc: Build the mono-container Docker image
+    cmd: docker build -t {{.IMAGE}} .
+
+  up:
+    desc: Start the container (data persisted in Docker volume hunger_data)
+    cmd: docker run -d --name {{.CONTAINER}} -p {{.PORT}}:80 -v hunger_data:/app/data --restart unless-stopped {{.IMAGE}}
+
+  down:
+    desc: Stop and remove the container
+    cmd: docker stop {{.CONTAINER}} && docker rm {{.CONTAINER}}
 
   logs:
-    desc: Follow logs for all services (or pass SERVICE=backend|frontend)
-    cmd: docker compose logs -f {{.SERVICE}}
+    desc: Follow container logs
+    cmd: docker logs -f {{.CONTAINER}}
 
   restart:
-    desc: Restart all services
+    desc: Restart the container
     cmds:
-      - docker compose down
-      - docker compose up -d
+      - task: down
+      - task: up
 
   # --- Backend (local dev) ---
 
