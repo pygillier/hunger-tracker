@@ -9,6 +9,12 @@ vars:
   PORT: '{{.PORT | default "80"}}'
 
 tasks:
+  # --- Release stuff ---
+  version:*:
+    desc: Bump version (patch by default)
+    vars:
+      LEVEL: '{{index .MATCH 0}}'
+    cmd: ./scripts/release.sh {{.LEVEL | default "patch"}}
   # --- Docker (production mono-container) ---
 
   build:
