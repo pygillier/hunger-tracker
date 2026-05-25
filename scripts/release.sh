@@ -12,7 +12,7 @@ BUMP="$1"
 [[ "$BUMP" =~ ^(major|minor|patch)$ ]] || usage
 
 # Get latest semver tag, default to v0.0.0 if none exists
-CURRENT=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
+CURRENT=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)
 CURRENT="${CURRENT:-v0.0.0}"
 
 MAJOR=$(echo "$CURRENT" | cut -d. -f1 | tr -d 'v')
