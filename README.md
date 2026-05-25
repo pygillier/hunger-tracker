@@ -72,8 +72,6 @@ export NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 
 ## API endpoints
 
-- `POST /hunger-events`
-- `GET /hunger-events`
 - `POST /meal-events`
 - `GET /meal-events`
 - `GET /timeline`

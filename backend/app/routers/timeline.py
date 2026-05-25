@@ -17,11 +17,10 @@ def get_timeline(
 
     items = [
         schemas.TimelineItem(
-            type="meal",
             id=event.id,
             happened_at=event.happened_at,
-            title=" ".join(filter(None, [event.food_name, f"({event.quantity_text})" if event.quantity_text else None])) or event.feeling,
-            detail=f"{event.feeling}{' — ' + event.note if event.note else ''}",
+            detail=" ".join(filter(None, [event.food_name, f"({event.quantity_text})" if event.quantity_text else None])) or "",
+            title=event.feeling,
         )
         for event in meal_items
     ]

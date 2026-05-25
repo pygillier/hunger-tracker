@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -24,7 +23,6 @@ class MealEventRead(BaseModel):
 
 
 class TimelineItem(BaseModel):
-    type: Literal["meal"]
     id: int
     happened_at: datetime
     title: str

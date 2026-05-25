@@ -9,7 +9,6 @@ type MealCreate = {
 };
 
 export type TimelineItem = {
-  type: "meal";
   id: number;
   happened_at: string;
   title: string;

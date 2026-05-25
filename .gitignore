@@ -43,9 +43,6 @@ frontend/build/
 .env.*
 !.env.example
 
-# Docker
-.dockerignore
-
 # OS
 .DS_Store
 Thumbs.db

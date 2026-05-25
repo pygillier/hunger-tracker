@@ -69,7 +69,7 @@ export default function TrackerClient({
       setFoodName("");
       setQuantityText("");
       setMealNote("");
-      setMealFeeling("");
+      setMealFeeling("Hungry");
       await loadTimeline();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error");
@@ -151,8 +151,7 @@ export default function TrackerClient({
 
         <div className="grid gap-2">
           {timeline.map((item) => (
-            <article key={`${item.type}-${item.id}`} className="rounded-xl border border-black/10 p-3">
-              <p className="text-xs uppercase tracking-[0.14em] text-black/45">{item.type}</p>
+            <article key={item.id} className="rounded-xl border border-black/10 p-3">
               <p className="mt-1 text-sm font-semibold">{item.title}</p>
               {item.detail ? <p className="mt-1 text-sm text-black/70">{item.detail}</p> : null}
               <p className="mt-2 text-xs text-black/50">{displayDate(item.happened_at)}</p>
